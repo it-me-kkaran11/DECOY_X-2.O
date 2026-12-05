@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DECOY-X</title>
+<style>
+:root{--bg:#0a0f18;--panel:#121b29;--panel2:#0e1521;--line:#223349;--tx:#dbe5ef;--mut:#8196ab;--c:#ff4d6a;--h:#ff9a3d;--m:#f2cf4b;--l:#4fa8d8;--ok:#4fd1a1;--accent:#7c5cff}
+@media (prefers-color-scheme:light){:root{--bg:#eef2f6;--panel:#fff;--panel2:#f5f8fb;--line:#d5dee8;--tx:#16222f;--mut:#5b6e82}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,rgba(124,92,255,.08),transparent 60%) var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:5}
+h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.5px;background:linear-gradient(90deg,var(--h),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span{-webkit-text-fill-color:var(--mut);color:var(--mut);font-weight:600;font-size:12px;margin-left:6px;background:none}
+h2{font-size:13px;margin:0 0 10px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;justify-content:space-between}
+nav{display:flex;gap:4px;margin-left:12px}nav button{background:transparent;color:var(--mut);border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px}nav button.on{color:var(--tx);border-color:var(--h)}
+.right{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--mut)}.dot{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block;box-shadow:0 0 0 0 var(--ok)}.dot.on{background:var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(79,209,161,.6)}70%{box-shadow:0 0 0 7px rgba(79,209,161,0)}100%{box-shadow:0 0 0 0 rgba(79,209,161,0)}}
+button,select,input{font:inherit}button{background:var(--h);color:#1a1000;border:0;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer;transition:transform .1s,filter .15s}button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}button.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--l);outline-offset:2px}
+input,select{background:transparent;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px}select option{color:#000}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:16px;padding:16px 24px}.tab{display:none}.tab.on{display:block}
+@media(max-width:900px){main{grid-template-columns:1fr}}.single{padding:16px 24px;max-width:1100px}
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px;box-shadow:0 1px 0 rgba(255,255,255,.02) inset}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;grid-column:1/-1}.kpi{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:10px;padding:12px;position:relative;overflow:hidden}
+.kpi b{display:block;font-size:28px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut)}.kpi i{position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:50%}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mut);font-weight:700;padding:6px;font-size:12px;text-transform:uppercase;letter-spacing:.4px}td{padding:7px 6px;border-top:1px solid var(--line);word-break:break-word}
+tr.row{cursor:pointer}tr.row:hover{background:rgba(127,150,175,.1)}
+.sev{padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#10151c;white-space:nowrap}.Critical{background:var(--c)}.High{background:var(--h)}.Medium{background:var(--m)}.Low{background:var(--l)}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0}.bar i{display:block;height:10px;border-radius:3px}.bar span{min-width:60px;color:var(--mut)}
+.wave-wrap{position:relative;border-radius:8px;overflow:hidden;background:#060a10;border:1px solid var(--line)}
+.wave-wrap canvas{display:block;width:100%;height:110px}
+.wave-wrap .tag{position:absolute;left:10px;top:8px;font-size:11px;color:var(--ok);font-family:ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+.chart-box{position:relative;height:200px}
+.chart-box.sm{height:150px}
+pre{background:rgba(0,0,0,.25);padding:8px;border-radius:6px;overflow:auto;margin:6px 0;font-size:12px;white-space:pre-wrap;word-break:break-all}
+.step{padding:6px 8px;border-left:3px solid var(--line);margin:4px 0}.step.cur{border-color:var(--h);background:rgba(255,154,61,.08)}
+.rec{border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px}.acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.mut{color:var(--mut)}.empty{color:var(--mut);padding:10px 0}.chip{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:10px;margin:2px;font-size:12px}.chip.yes{border-color:var(--ok);color:var(--ok)}
+.profile{border:1px solid var(--line);border-radius:6px;padding:10px;margin:8px 0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;grid-column:1/-1}
+@media(max-width:900px){.grid2charts{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>DECOY-X <span>active deception console</span></h1>
+<nav id="nav"><button data-t="monitor" class="on">Monitor</button><button data-t="tokens">Canary tokens</button><button data-t="identity">Identity deception</button><button data-t="fleet">Fleet and integrations</button></nav>
+<div class="right"><span id="who"></span><select id="scn" aria-label="Demo scenario"><option value="bot">Demo: automated bot</option><option value="operator">Demo: human operator</option></select><button id="sim" class="admin">Run safe demo</button>
+<span><span class="dot" id="dot"></span> <span id="live">connecting</span></span><button class="ghost" id="out">Sign out</button></div></header>
+
+<main id="t-monitor" class="tab on">
+<div class="kpis" id="kpis"></div>
+<div class="panel" style="grid-column:1/-1">
+ <h2>Attack wavelength <span class="mut" style="text-transform:none;font-weight:400">live score amplitude, most recent events</span></h2>
+ <div class="wave-wrap"><span class="tag" id="waveTag">idle</span><canvas id="waveCanvas"></canvas></div>
+</div>
+<section>
+ <div class="panel"><h2>Live event feed</h2><table><thead><tr><th>Time</th><th>Source</th><th>Asset</th><th>Type</th><th>Score</th><th>Severity</th></tr></thead><tbody id="feed"></tbody></table>
+ <div class="empty" id="feedEmpty">No events yet. Run the safe demo or visit the decoy on port 8080.</div></div>
+ <div class="panel" id="detail"><h2>Incident detail</h2><div class="empty">Select an event to see the attacker profile, intel, score breakdown and session replay.</div></div>
+</section>
+<aside>
+ <div class="panel"><h2>Block recommendations (administrator review)</h2><div id="recs"></div></div>
+ <div class="panel"><h2>Severity mix</h2><div class="chart-box sm"><canvas id="sevChart"></canvas></div></div>
+ <div class="panel"><h2>Events per minute</h2><div class="chart-box sm"><canvas id="tlChart"></canvas></div></div>
+ <div class="panel"><h2>Attacker profile mix</h2><div class="chart-box sm"><canvas id="profChart"></canvas></div></div>
+ <div class="panel"><h2>Top sources</h2><div class="chart-box sm"><canvas id="topChart"></canvas></div></div>
+</aside></main>
+
+<div id="t-tokens" class="tab single"><div class="panel"><h2>Generate a canary token</h2>
+ <div class="acts"><select id="tk"><option value="web">Web beacon URL</option><option value="apikey">Fake API key</option><option value="docx">Word document</option><option value="pdf">PDF</option></select>
+ <input id="tl2" placeholder="Label, e.g. Q4 finance review" size="30" maxlength="80"><button class="admin" id="tmake">Create</button></div>
+ <p class="mut">Word and PDF tokens phone home when opened, but Protected View or a reader prompt may block that. Web and API-key tokens are the most reliable. Set PUBLIC_BASE_URL to an address reachable from outside your network.</p></div>
+ <div class="panel"><h2>Your tokens</h2><table><thead><tr><th>Label</th><th>Kind</th><th>Hits</th><th>Last hit</th><th></th></tr></thead><tbody id="tokrows"></tbody></table></div></div>
+
+<div id="t-identity" class="tab single"><div class="panel"><h2>Honey users</h2>
+ <p class="mut">Any login attempt using one of these names (on the decoy, or reported from Active Directory) raises a critical alert.</p>
+ <div class="acts"><input id="hu" placeholder="e.g. svc-backup-admin" maxlength="40"><input id="hn" placeholder="Note (optional)" maxlength="120"><button class="admin" id="hadd">Add</button></div>
+ <table><tbody id="hrows"></tbody></table></div>
+ <div class="panel"><h2>Connect real Active Directory</h2><pre>1. Create a disabled-looking but enabled account, e.g. svc-backup-admin, with a long random password and no real privileges.
+2. Audit logon failures and Kerberos events on your domain controllers (4625, 4624, 4768, 4769, 4776).
+3. Forward events for that account to:  POST /api/ingest/ad   header X-Ingest-Key
+   body {"event_id":4625,"target_user":"CORP\\svc-backup-admin","source_ip":"10.0.0.5","host":"DC01"}</pre></div></div>
+
+<div id="t-fleet" class="tab single"><div class="panel"><h2>Decoy fleet</h2><div class="acts"><button class="admin" id="rebuild">Burn and rebuild decoy now</button><span class="mut" id="backend"></span></div>
+ <table><thead><tr><th>#</th><th>Status</th><th>Seed</th><th>IP</th><th>Created</th><th>Why replaced</th></tr></thead><tbody id="drows"></tbody></table></div>
+ <div class="panel"><h2>Integrations</h2><div id="integ"></div></div></div>
+
+<script src="/static/vendor/socket.io.min.js"></script>
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script src="/static/js/dashboard.js"></script></body></html>
